@@ -65,7 +65,7 @@ export function SimuladoresPage() {
         actions={<Badge tone={status ? 'success' : 'warning'}>{status ? 'API OK' : 'Esperando API'}</Badge>}
       >
         <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <li>Forzar retraso (> 5 min) en cualquier bus para disparar semaforos y re-enrutamiento</li>
+          <li>Forzar retraso (&gt; 5 min) en cualquier bus para disparar semaforos y re-enrutamiento</li>
           <li>Disparar emergencia en un corredor (AMBULANCIA / BOMBEROS / POLICIA)</li>
           <li>Ver ultimos acuses NTCIP y validacion de 256 bytes</li>
         </ul>
