@@ -1,0 +1,97 @@
+/* UrbanFlow Swiss Enterprise Design System (evolved from ARCA) */
+:root {
+  color-scheme: light dark;
+
+  --uf-bg: #f6f7f9;
+  --uf-surface: #ffffff;
+  --uf-surface-subtle: #eef1f5;
+  --uf-border: #d8dee6;
+  --uf-border-strong: #b8c2cf;
+
+  --uf-text: #0f172a;
+  --uf-text-muted: #475569;
+  --uf-text-inverse: #ffffff;
+
+  --uf-primary: #0f4c81;
+  --uf-primary-hover: #0a3962;
+  --uf-primary-soft: #e6f0f8;
+
+  --uf-success: #047857;
+  --uf-success-soft: #e6f6f0;
+  --uf-warning: #b45309;
+  --uf-warning-soft: #fef3c7;
+  --uf-danger: #b91c1c;
+  --uf-danger-soft: #fee2e2;
+  --uf-info: #1d4ed8;
+  --uf-info-soft: #dbeafe;
+
+  --uf-radius-sm: 6px;
+  --uf-radius-md: 10px;
+  --uf-radius-lg: 14px;
+
+  --uf-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --uf-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+
+  --uf-sidebar-width: 264px;
+  --uf-topbar-height: 60px;
+
+  --uf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --uf-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --uf-bg: #0b111b;
+    --uf-surface: #121a28;
+    --uf-surface-subtle: #1a2436;
+    --uf-border: #25334a;
+    --uf-border-strong: #374a69;
+
+    --uf-text: #f1f5f9;
+    --uf-text-muted: #94a3b8;
+    --uf-text-inverse: #0b111b;
+
+    --uf-primary: #38bdf8;
+    --uf-primary-hover: #7dd3fc;
+    --uf-primary-soft: rgba(56, 189, 248, 0.14);
+
+    --uf-success: #34d399;
+    --uf-success-soft: rgba(52, 211, 153, 0.14);
+    --uf-warning: #fbbf24;
+    --uf-warning-soft: rgba(251, 191, 36, 0.14);
+    --uf-danger: #f87171;
+    --uf-danger-soft: rgba(248, 113, 113, 0.16);
+    --uf-info: #60a5fa;
+    --uf-info-soft: rgba(96, 165, 250, 0.16);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --uf-bg: #0b111b;
+  --uf-surface: #121a28;
+  --uf-surface-subtle: #1a2436;
+  --uf-border: #25334a;
+  --uf-border-strong: #374a69;
+
+  --uf-text: #f1f5f9;
+  --uf-text-muted: #94a3b8;
+  --uf-text-inverse: #0b111b;
+
+  --uf-primary: #38bdf8;
+  --uf-primary-hover: #7dd3fc;
+  --uf-primary-soft: rgba(56, 189, 248, 0.14);
+
+  --uf-success: #34d399;
+  --uf-success-soft: rgba(52, 211, 153, 0.14);
+  --uf-warning: #fbbf24;
+  --uf-warning-soft: rgba(251, 191, 36, 0.14);
+  --uf-danger: #f87171;
+  --uf-danger-soft: rgba(248, 113, 113, 0.16);
+  --uf-info: #60a5fa;
+  --uf-info-soft: rgba(96, 165, 250, 0.16);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
