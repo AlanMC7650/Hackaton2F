@@ -66,7 +66,7 @@ export function SemaforosPage() {
       >
         <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <li>Estado de semaforos por corredor y comandos emitidos recientes</li>
-          <li>Tamanio exacto en bytes de cada payload NTCIP (<= 256 B) y estado de acuse (< 3 s)</li>
+          <li>Tamanio exacto en bytes de cada payload NTCIP (&lt;= 256 B) y estado de acuse (&lt; 3 s)</li>
           <li>Indicador de prioridad EMERGENCIA sobre BUS_RETRASADO</li>
         </ul>
       </Card>
