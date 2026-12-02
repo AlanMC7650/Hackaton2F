@@ -67,7 +67,7 @@ export function CongestionPage() {
         <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <li>Nivel de congestion previsto por corredor (velocidad actual vs historica)</li>
           <li>Historial de re-enrutamientos con ruta original, ruta nueva y motivo</li>
-          <li>Badge de latencia medida en milisegundos (< 10 000 ms)</li>
+          <li>Badge de latencia medida en milisegundos (&lt; 10 000 ms)</li>
         </ul>
       </Card>
     </>
