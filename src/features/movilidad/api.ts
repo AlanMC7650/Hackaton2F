@@ -1,131 +1,107 @@
 import { apiRequest } from '../../shared/api/httpClient';
 
-export type TipoVehiculo = 'SCOOTER' | 'BICICLETA';
-export type EstadoVehiculo = 'DISPONIBLE' | 'RESERVADO' | 'EN_USO' | 'DANADO';
-export type EstadoReserva = 'ACTIVA' | 'DESBLOQUEADA' | 'EXPIRADA' | 'FINALIZADA' | 'CANCELADA';
-export type TipoDanio = 'FRENOS' | 'BATERIA' | 'RUEDA' | 'CANDADO_IOT' | 'ESTRUCTURA' | 'OTRO';
-export type SeveridadDanio = 'BAJA' | 'MEDIA' | 'ALTA';
+export type TipoVehiculoCompartido = 'SCOOTER' | 'BICICLETA';
+export type EstadoVehiculoCompartido = 'DISPONIBLE' | 'RESERVADO' | 'EN_USO' | 'DANADO';
 
-export interface VehiculoCompartidoItem {
+export interface VehiculoCompartido {
   id: string;
-  tipo: TipoVehiculo;
+  codigo: string;
+  tipo: TipoVehiculoCompartido;
   proveedor: string;
+  estado: EstadoVehiculoCompartido;
+  bateriaPorcentaje: number;
   zona: string;
   lat: number;
   lng: number;
-  bateriaPorcentaje: number;
-  tarifaMinuto: number;
-  estado: EstadoVehiculo;
+  tarifaDesbloqueo: number;
+  tarifaPorMinuto: number;
+  reservadoPor: string | null;
+  reservaExpiraEn: string | null;
+  reporteDanio: string | null;
 }
 
-export interface ReservaItem {
-  id: string;
-  vehiculoId: string;
-  ciudadanoId: string;
-  estado: EstadoReserva;
-  expiraEn: string;
-  desbloqueadoEn: string | null;
-  finalizadoEn: string | null;
-  codigoProveedor: string | null;
-  ultimoErrorDesbloqueo: string | null;
-  creadoEn: string;
-  vehiculo?: VehiculoCompartidoItem;
-}
-
-export interface ReporteDanioItem {
-  id: string;
-  vehiculoId: string;
-  ciudadanoId: string;
-  tipoDanio: TipoDanio;
-  severidad: SeveridadDanio;
-  descripcion: string;
-  creadoEn: string;
-  vehiculo?: VehiculoCompartidoItem;
-}
-
-export interface VehiculosListResponse {
-  resumen: {
+export interface ServiceStatusResponse {
+  service: string;
+  hu: string;
+  owner: string;
+  mvp: string;
+  status?: string;
+  ready?: boolean;
+  resumenFlota?: {
     total: number;
     disponibles: number;
     reservados: number;
     enUso: number;
     danados: number;
-    scooters: number;
-    bicicletas: number;
   };
-  vehiculos: VehiculoCompartidoItem[];
 }
 
-export function fetchVehiculos(params?: {
-  tipo?: TipoVehiculo;
-  zona?: string;
-  soloDisponibles?: boolean;
-}) {
-  const qs = new URLSearchParams();
-  if (params?.tipo) qs.set('tipo', params.tipo);
-  if (params?.zona) qs.set('zona', params.zona);
-  if (params?.soloDisponibles) qs.set('soloDisponibles', 'true');
-  const suffix = qs.toString() ? `?${qs.toString()}` : '';
-  return apiRequest<VehiculosListResponse>(`/movilidad/vehiculos${suffix}`);
+export interface AccionVehiculoResponse {
+  mensaje: string;
+  codigoDesbloqueo?: string;
+  proveedorRespuesta?: string;
+  kafkaPublicado?: boolean;
+  vehiculo: VehiculoCompartido;
 }
 
-export function fetchReservas() {
-  return apiRequest<{ total: number; reservas: ReservaItem[] }>('/movilidad/reservas');
+export async function fetchMovilidadStatus(): Promise<ServiceStatusResponse> {
+  return apiRequest<ServiceStatusResponse>('/movilidad/status');
 }
 
-export function fetchReportesDanio() {
-  return apiRequest<{ total: number; reportes: ReporteDanioItem[] }>('/movilidad/reportes-danio');
-}
-
-export function crearReserva(vehiculoId: string) {
-  return apiRequest<{ message: string; reserva: ReservaItem }>('/movilidad/reservas', {
-    method: 'POST',
-    body: JSON.stringify({ vehiculoId }),
-  });
-}
-
-export function desbloquearReserva(reservaId: string, forzarFalla = false) {
-  return apiRequest<{
-    message: string;
-    codigoProveedor: string | null;
-    reserva: ReservaItem;
-  }>(`/movilidad/reservas/${encodeURIComponent(reservaId)}/desbloquear`, {
-    method: 'POST',
-    body: JSON.stringify({ forzarFalla }),
-  });
-}
-
-export function finalizarReserva(reservaId: string) {
-  return apiRequest<{ message: string; reserva: ReservaItem }>(
-    `/movilidad/reservas/${encodeURIComponent(reservaId)}/finalizar`,
-    { method: 'POST' },
+export async function fetchVehiculos(params?: {
+  tipo?: string;
+  estado?: string;
+}): Promise<{ total: number; items: VehiculoCompartido[] }> {
+  const query = new URLSearchParams();
+  if (params?.tipo) query.set('tipo', params.tipo);
+  if (params?.estado) query.set('estado', params.estado);
+  const qs = query.toString();
+  return apiRequest<{ total: number; items: VehiculoCompartido[] }>(
+    `/movilidad/vehiculos${qs ? `?${qs}` : ''}`,
   );
 }
 
-export function cancelarReserva(reservaId: string) {
-  return apiRequest<{ message: string; reserva: ReservaItem }>(
-    `/movilidad/reservas/${encodeURIComponent(reservaId)}/cancelar`,
-    { method: 'POST' },
-  );
-}
-
-export function reportarDanioVehiculo(
-  vehiculoId: string,
-  body: { tipoDanio: TipoDanio; severidad: SeveridadDanio; descripcion: string },
-) {
-  return apiRequest<{
-    message: string;
-    reporte: ReporteDanioItem;
-    vehiculo: VehiculoCompartidoItem;
-  }>(`/movilidad/vehiculos/${encodeURIComponent(vehiculoId)}/reportes-danio`, {
+export async function reservarVehiculo(
+  id: string,
+  minutosReserva = 10,
+): Promise<AccionVehiculoResponse> {
+  return apiRequest<AccionVehiculoResponse>(`/movilidad/vehiculos/${id}/reservar`, {
     method: 'POST',
-    body: JSON.stringify(body),
+    body: JSON.stringify({ minutosReserva }),
   });
 }
 
-export function repararVehiculo(vehiculoId: string) {
-  return apiRequest<{ message: string; vehiculo: VehiculoCompartidoItem }>(
-    `/movilidad/vehiculos/${encodeURIComponent(vehiculoId)}/reparar`,
-    { method: 'POST' },
-  );
+export async function desbloquearVehiculo(id: string): Promise<AccionVehiculoResponse> {
+  return apiRequest<AccionVehiculoResponse>(`/movilidad/vehiculos/${id}/desbloquear`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export async function finalizarViajeVehiculo(
+  id: string,
+  zonaDestino?: string,
+): Promise<AccionVehiculoResponse> {
+  return apiRequest<AccionVehiculoResponse>(`/movilidad/vehiculos/${id}/finalizar`, {
+    method: 'POST',
+    body: JSON.stringify({ zonaDestino }),
+  });
+}
+
+export async function reportarDanioVehiculo(
+  id: string,
+  categoria: 'FRENOS' | 'BATERIA' | 'RUEDA' | 'MANILLAR' | 'OTRO',
+  descripcion: string,
+): Promise<AccionVehiculoResponse> {
+  return apiRequest<AccionVehiculoResponse>(`/movilidad/vehiculos/${id}/danios`, {
+    method: 'POST',
+    body: JSON.stringify({ categoria, descripcion }),
+  });
+}
+
+export async function repararVehiculo(id: string): Promise<AccionVehiculoResponse> {
+  return apiRequest<AccionVehiculoResponse>(`/movilidad/vehiculos/${id}/reparar`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
 }
